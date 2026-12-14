@@ -1,0 +1,5 @@
+<resources>
+    <!-- Keep the minimum below landscape cell limits so launchers honor targetCellHeight. -->
+    <dimen name="widget_two_rows">64dp</dimen>
+    <dimen name="widget_one_row">28dp</dimen>
+</resources>

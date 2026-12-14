@@ -1,0 +1,33 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_card" android:clipToOutline="true">
+    <ImageView android:id="@+id/widget_art" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:src="@drawable/cover0" android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:paddingVertical="9dp" android:paddingHorizontal="6dp"
+        android:background="@drawable/widget_shade">
+        <ImageView android:layout_width="23dp" android:layout_height="23dp"
+            android:layout_gravity="end" android:layout_marginEnd="8dp" android:src="@drawable/ic_media_white" android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:paddingHorizontal="8dp" android:gravity="bottom" android:orientation="vertical">
+            <TextView android:id="@+id/widget_title" style="@style/WidgetTitle" android:shadowColor="#B0000000" android:shadowRadius="5" android:text="@string/widget_sample_title"/>
+            <ProgressBar android:id="@+id/widget_progress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="4dp"
+            android:layout_gravity="center_vertical" android:layout_marginTop="7dp" android:max="1000" android:progress="581"
+            android:progressDrawable="@drawable/widget_progress" android:indeterminate="false" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/widget_controls" android:layout_width="match_parent" android:layout_height="46dp"
+            android:layout_marginTop="5dp" android:gravity="center_vertical">
+            <ImageView android:id="@+id/widget_previous" style="@style/WidgetControl"
+            android:src="@drawable/ic_skip_back" android:contentDescription="@string/widget_previous"/>
+        <ImageView android:id="@+id/widget_toggle"
+            android:layout_width="40dp" android:layout_height="40dp"
+            android:layout_gravity="center_vertical" android:padding="11dp"
+            android:src="@drawable/ic_pause" android:tint="#FFFFFF"
+            android:background="@drawable/widget_play" android:contentDescription="@string/widget_pause"/>
+        <ImageView android:id="@+id/widget_next" style="@style/WidgetControl"
+            android:src="@drawable/ic_skip_forward" android:contentDescription="@string/widget_next"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

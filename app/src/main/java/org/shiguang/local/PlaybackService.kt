@@ -20,7 +20,7 @@ class PlaybackService : Service() {
     private lateinit var session:MediaSession
     lateinit var player:Playback
         private set
-    val timer=SleepTimer(handler) {
+    val timer=SleepTimer(handler,{ if(!closing)PlayerWidgets.publish(player) }) {
         if(player.playing) {
             player.pause()
             if(visible)player.message("定时结束，已暂停播放")
@@ -74,10 +74,22 @@ class PlaybackService : Service() {
             setSessionActivity(openApp)
         }
         ContextCompat.registerReceiver(this,noisy,IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),ContextCompat.RECEIVER_NOT_EXPORTED)
+        PlayerWidgets.publish(player)
     }
     override fun onBind(intent:Intent)=local
     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
         when(intent?.action) {
+            PlayerWidgets.TOGGLE,PlayerWidgets.NEXT,PlayerWidgets.PREVIOUS->{
+                // A widget can restart the service after its paused timeout.
+                if(beginAudio()) {
+                    when(intent.action) {
+                        PlayerWidgets.TOGGLE->player.toggle()
+                        PlayerWidgets.NEXT->player.change(1)
+                        PlayerWidgets.PREVIOUS->player.change(-1)
+                    }
+                    changed()
+                }
+            }
             "play"->controls.onPlay()
             "pause"->controls.onPause()
             "next"->controls.onSkipToNext()
@@ -146,14 +158,21 @@ class PlaybackService : Service() {
         }
     }
     private val ticker=object:Runnable{
+        private var lastWidget=0L
         override fun run(){
             if(!player.playing)return
             player.tick()
+            val now=SystemClock.elapsedRealtime()
+            if(now-lastWidget>=4000L && getSystemService(PowerManager::class.java).isInteractive) {
+                PlayerWidgets.publish(player)
+                lastWidget=now
+            }
             if(foreground && SystemClock.elapsedRealtime()-lastSync>5000)syncState()
             handler.postDelayed(this,250)
         }
     }
     private val render=Runnable {
+        PlayerWidgets.publish(player)
         handler.removeCallbacks(ticker)
         if(player.playing)handler.postDelayed(ticker,250)
         val row=player.lib.item
@@ -217,6 +236,7 @@ class PlaybackService : Service() {
         timer.cancel()
         handler.removeCallbacksAndMessages(null)
         player.dispose()
+        PlayerWidgets.publish(player)
         releaseWake()
         session.release()
         unregisterReceiver(noisy)

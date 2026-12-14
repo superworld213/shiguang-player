@@ -14,7 +14,7 @@ internal fun timerClock(ms:Long):String {
 }
 
 /** One countdown per playback service, independent of the track and playback speed. */
-class SleepTimer(private val handler:Handler, private val onFinish:()->Unit) {
+class SleepTimer(private val handler:Handler, private val onMinute:()->Unit, private val onFinish:()->Unit) {
     var minutes by mutableIntStateOf(0)
         private set
     var remainingMs by mutableLongStateOf(0L)
@@ -34,6 +34,7 @@ class SleepTimer(private val handler:Handler, private val onFinish:()->Unit) {
         deadline=0L
         minutes=0
         remainingMs=0L
+        onMinute()
     }
 
     // Handler delays use uptime. Recheck elapsed time on resume after device sleep.
@@ -46,7 +47,9 @@ class SleepTimer(private val handler:Handler, private val onFinish:()->Unit) {
             onFinish()
             return
         }
+        val before=(remainingMs+59999)/60000
         remainingMs=((left+999)/1000)*1000
+        if(before!=(remainingMs+59999)/60000)onMinute()
         handler.postDelayed(tick,(left-1)%1000+1)
     }
 }

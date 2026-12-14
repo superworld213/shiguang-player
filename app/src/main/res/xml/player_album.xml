@@ -1,0 +1,8 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:initialLayout="@layout/widget_album"
+    android:previewLayout="@layout/widget_album"
+    android:description="@string/widget_album_desc"
+    android:minWidth="110dp" android:minHeight="@dimen/widget_two_rows"
+    android:targetCellWidth="2" android:targetCellHeight="2"
+    android:resizeMode="none"
+    android:updatePeriodMillis="0" android:widgetCategory="home_screen" />

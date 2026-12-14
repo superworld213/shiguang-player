@@ -48,6 +48,7 @@ import org.shiguang.local.R.drawable as D
         "speed"->"播放倍速"
         "timer"->"定时暂停"
         "customTimer"->"自定义时长"
+        "widgets"->"桌面小部件"
         "queue"->"播放队列 · ${db.order.size}"
         "manage"->if(isFolder)"管理文件夹" else "管理播放列表"
         "more"->db.byId(focus)?.title?:"文件"
@@ -59,7 +60,7 @@ import org.shiguang.local.R.drawable as D
         "delete"->"确认删除？"
         "license"->"开源许可"
         "source"->"添加音视频"
-        else->"拾光 · 1.4"
+        else->"拾光 · 1.5"
     }
     Column(Modifier.fillMaxWidth().padding(horizontal=21.dp,vertical=12.dp)){
             Column(Modifier.fillMaxWidth().then(handle)){
@@ -187,7 +188,22 @@ import org.shiguang.local.R.drawable as D
                             }
                             Label("切换文件和重新打开时保留当前倍速。",14,Muted,mod=Modifier.padding(vertical=15.dp))
                         }
+                        "widgets"->{
+                            val context=LocalContext.current
+                            val manager=android.appwidget.AppWidgetManager.getInstance(context)
+                            Label("也可以长按桌面空白处，在小部件列表中找到「拾光」。",14,Muted,mod=Modifier.padding(vertical=12.dp),lines=3)
+                            WidgetKind.entries.forEach { kind->
+                                Line(kind.label,D.ic_widgets) {
+                                    val sent=runCatching {
+                                        manager.isRequestPinAppWidgetSupported &&
+                                            manager.requestPinAppWidget(kind.component(context),null,null)
+                                    }.getOrDefault(false)
+                                    if(!sent)p.message("请从桌面的小部件列表添加拾光")
+                                }
+                            }
+                        }
                         "info"->{
+                            Line("桌面小部件",D.ic_widgets){sheet="widgets"}
                             Line("本机文件与权限",D.ic_folder){sheet="";browsing=true}
                             Label("音频在切到后台或熄屏后继续播放，可从系统媒体控制暂停、继续或切换文件。视频退到后台时暂停。",15,Muted,lines=5)
                             Spacer(Modifier.height(12.dp))

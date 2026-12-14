@@ -40,6 +40,7 @@ import org.shiguang.local.R.drawable as D
 
 class MainActivity : ComponentActivity() {
     private var service by mutableStateOf<PlaybackService?>(null)
+    private var widgetIntent by mutableStateOf<Intent?>(null)
     private var started=false
     private val connection=object:ServiceConnection{
         override fun onServiceConnected(name:ComponentName,binder:android.os.IBinder) {
@@ -49,14 +50,33 @@ class MainActivity : ComponentActivity() {
     }
     override fun onCreate(savedInstanceState:android.os.Bundle?) {
         super.onCreate(savedInstanceState)
+        if(savedInstanceState==null)receiveWidget(intent)
         enableEdgeToEdge()
         bindService(Intent(this,PlaybackService::class.java),connection,BIND_AUTO_CREATE)
         setContent { MaterialTheme(colorScheme=lightColorScheme(primary=Teal, onSurface=Ink,surface=Paper)) {
             service?.let { owner ->
                 val ui=remember(owner) { Ui(owner.player) }
+                LaunchedEffect(widgetIntent) {
+                    val target=widgetIntent?.action?.removePrefix(PlayerWidgets.OPEN) ?: return@LaunchedEffect
+                    widgetIntent=null
+                    ui.browsing=false
+                    ui.full=false
+                    ui.player=ui.db.item!=null
+                    ui.sheet=if(ui.player && target in listOf("speed","timer","queue"))target else ""
+                    if(!ui.player)ui.navigate("home")
+                    if(target=="video" && ui.db.item?.video==true && !owner.player.playing)owner.player.toggle()
+                }
                 ui.App(this)
             }
         } }
+    }
+    private fun receiveWidget(incoming:Intent) {
+        if(incoming.component?.className==PlayerWidgets.ENTRY &&
+            incoming.action?.startsWith(PlayerWidgets.OPEN)==true)widgetIntent=incoming
+    }
+    override fun onNewIntent(intent:Intent) {
+        super.onNewIntent(intent)
+        receiveWidget(intent)
     }
     override fun onStart(){
         super.onStart()
@@ -269,7 +289,10 @@ class Ui(val p:Playback) {
                 Btn(D.ic_folder,"浏览本机文件",Teal){browsing=true}
                 Btn(D.ic_search,"搜索"){navigate("search")}
             }
-            if(page=="history")Btn(D.ic_info,"关于拾光"){sheet="info"}
+            if(page=="history"){
+                Btn(D.ic_widgets,"桌面小部件"){sheet="widgets"}
+                Btn(D.ic_info,"关于拾光"){sheet="info"}
+            }
             if(grouped)Btn(D.ic_ellipsis,"管理"){sheet="manage"}
             else if(page!="history" && page!="search") {
                 Spacer(Modifier.width(8.dp))

@@ -1,0 +1,44 @@
+<resources>
+    <dimen name="widget_two_rows">110dp</dimen>
+    <dimen name="widget_one_row">40dp</dimen>
+    <string name="widget_standard_name">拾光 · 标准款</string>
+    <string name="widget_standard_desc">显示进度、倍速、定时与播放队列</string>
+    <string name="widget_compact_name">拾光 · 紧凑款</string>
+    <string name="widget_compact_desc">在一行内暂停、继续或切换曲目</string>
+    <string name="widget_album_name">拾光 · 封面款</string>
+    <string name="widget_album_desc">显示封面、进度条和播放控制</string>
+    <string name="widget_sample_title">山海之间 · 第 14 集</string>
+    <string name="widget_sample_meta">WMA  ·  1.5×</string>
+    <string name="widget_sample_timer">25 分钟</string>
+    <string name="widget_sample_elapsed">10:55</string>
+    <string name="widget_sample_length">18:47</string>
+    <string name="widget_previous">上一项</string>
+    <string name="widget_next">下一项</string>
+    <string name="widget_pause">暂停</string>
+    <string name="widget_queue">播放队列</string>
+    <string name="widget_timer">定时暂停</string>
+    <style name="WidgetControl">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:tint">#FFFFFF</item>
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+    </style>
+    <style name="WidgetText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">#CCDCD9</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="WidgetTitle" parent="WidgetText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#FFFFFF</item>
+    </style>
+</resources>
